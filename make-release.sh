@@ -40,7 +40,7 @@ if [ "$SIGN_ID" != "-" ]; then
     echo "Firmado con Developer ID, SIN notarizar (falta CABRIO_NOTARY_PROFILE): $DMG"
   fi
 else
-  echo "Listo (firma ad hoc, solo para pruebas; macOS pedirá clic derecho → Abrir): $DMG"
+  echo "Listo (firma ad hoc, solo para pruebas; macOS pedirá Ajustes → Privacidad y seguridad → Abrir de todos modos): $DMG"
 fi
 cp "$DMG" build/Cabrio.dmg   # nombre fijo para el enlace /releases/latest/download/Cabrio.dmg
 shasum -a 256 "$DMG"
