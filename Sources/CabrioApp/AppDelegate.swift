@@ -1,6 +1,8 @@
 import AppKit
 import SwiftUI
 import CabrioDomain
+import CabrioApplication
+import CabrioAdapters
 
 /// Vista transparente sobre el ícono de la barra de menú: recibe archivos arrastrados y el clic.
 final class StatusDropView: NSView {
@@ -128,9 +130,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let files = urls.filter(\.isFileURL)
         guard !files.isEmpty else { return }
         // Un momento para que la app termine de arrancar si fue ella la que se lanzó con los archivos.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
-            self?.model.add(files)
-            self?.show()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.handleDelivered(files) }
+    }
+
+    /// Archivos entregados por el sistema: si una Acción rápida con id dejó una petición válida, se ejecuta esa acción;
+    /// si no, se abre el panel (Acción rápida genérica, «Abrir con», Dock).
+    private func handleDelivered(_ files: [URL]) {
+        license.refresh()
+        let detector = FileKindDetector()
+        let outcome = QuickActionRouter.route(files: files, requestURL: QuickAction.requestURL, now: Date(),
+                                              isExpired: license.isExpired, item: { detector.item(for: $0) })
+        switch outcome {
+        case .locked: WindowPresenter.shared.showExpired()
+        case .openPanel: model.add(files); show()
+        case .perform(let id): model.perform(urls: files, actionID: id); show()
+        case .notApplicable(let message): model.load(urls: files, message: message); show()
         }
     }
 

@@ -224,30 +224,34 @@ enum BrandImage {
     }
 }
 
-/// Instalar o quitar «Cabrio» del menú de clic derecho del Finder.
+/// Acciones rápidas de Cabrio en el menú del Finder: interruptor por acción, «Instalar todas» y «Quitar todas».
 struct FinderActionRow: View {
-    @State private var installed = QuickAction.isInstalled
+    @State private var installed: Set<String> = []
     @State private var message: String?
+    private let installer = QuickAction.installer
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(L("Clic derecho en un archivo → Acciones rápidas → …"))
+            ForEach(QuickAction.specs) { spec in
+                Toggle(spec.name(spanish: QuickAction.spanish), isOn: binding(spec))
+            }
             HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L("Acción rápida del Finder"))
-                    Text(L("Clic derecho en archivos o carpetas → Acciones rápidas → Cabrio."))
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Button(installed ? L("Quitar acción") : L("Instalar")) {
-                    message = installed ? QuickAction.remove() : QuickAction.install()
-                    installed = QuickAction.isInstalled
-                }
+                Button(L("Instalar todas")) { apply { installer.install(QuickAction.specs) } }
+                Button(L("Quitar todas")) { apply { installer.remove(QuickAction.specs) } }
             }
-            if installed {
-                Text(L("Si no aparece, actívala en Ajustes del Sistema → Teclado → Atajos de teclado → Servicios → Archivos y carpetas."))
-                    .font(.caption).foregroundStyle(.secondary)
-            }
+            Text(L("Si no aparecen, actívalas en Ajustes del Sistema → Teclado → Atajos de teclado → Servicios → Archivos y carpetas (según tu versión de macOS, también en Privacidad y seguridad → Extensiones → Finder). macOS las agrupa en el submenú Acciones rápidas."))
+                .font(.caption).foregroundStyle(.secondary)
             if let message { Text(message).font(.caption).foregroundStyle(.red) }
         }
+        .onAppear { reload() }
     }
+
+    private func binding(_ spec: QuickActionSpec) -> Binding<Bool> {
+        Binding(get: { installed.contains(spec.id) },
+                set: { on in apply { on ? installer.install([spec]) : installer.remove([spec]) } })
+    }
+
+    private func apply(_ change: () -> String?) { message = change(); reload() }
+    private func reload() { installed = Set(QuickAction.specs.filter(installer.isInstalled).map(\.id)) }
 }

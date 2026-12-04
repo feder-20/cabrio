@@ -59,7 +59,7 @@
 				<key>ActionParameters</key>
 				<dict>
 					<key>COMMAND_STRING</key>
-					<string>/usr/bin/open -b com.chocolitossoft.cabrio "$@"</string>
+					<string>umask 077; d="$HOME/Library/Application Support/Cabrio"; /bin/mkdir -p "$d" &amp;&amp; t="$(/usr/bin/mktemp "$d/.quick-action.XXXXXX")" &amp;&amp; printf '{"action":"zip","createdAt":%s,"nonce":"%s"}' "$(/bin/date +%s)" "$(/usr/bin/uuidgen)" &gt; "$t" &amp;&amp; /bin/mv -f "$t" "$d/quick-action.json"; /usr/bin/open -b com.chocolitossoft.cabrio "$@"</string>
 					<key>CheckedForUserDefaultShell</key>
 					<true/>
 					<key>inputMethod</key>
@@ -84,7 +84,7 @@
 				<key>Class Name</key>
 				<string>RunShellScriptAction</string>
 				<key>InputUUID</key>
-				<string>1B1A2020-4CDC-4516-AB91-EA150A477ECF</string>
+				<string>4DD72205-08F0-4B86-85AE-031778C741A6</string>
 				<key>Keywords</key>
 				<array>
 					<string>Shell</string>
@@ -94,9 +94,9 @@
 					<string>Unix</string>
 				</array>
 				<key>OutputUUID</key>
-				<string>A715B124-8BAB-4B79-9140-4D9ED18DEC64</string>
+				<string>85EA7969-78D7-444C-95D3-7ABFC4A01B35</string>
 				<key>UUID</key>
-				<string>F83E261B-F89D-4990-A657-901C17070DAF</string>
+				<string>EEAD68AB-4471-4392-BE73-138144C1D1D8</string>
 				<key>UnlocalizedApplications</key>
 				<array>
 					<string>Automator</string>

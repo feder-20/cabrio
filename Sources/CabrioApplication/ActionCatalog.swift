@@ -85,7 +85,12 @@ public enum ActionCatalog {
             return [ActionDef(id: "tom4a", title: "Convertir a M4A", symbol: "waveform", operation: .audioToM4A)]
         }
         // Carpeta, mezcla u otros tipos.
-        return [ActionDef(id: "zip", title: "ZIP para Windows", symbol: "archivebox", operation: .cleanZip(name: zipName(items)))]
+        return [zipAction(for: items)]
+    }
+
+    /// «ZIP para Windows»: se ofrece para cualquier selección (también la usa la Acción rápida del Finder).
+    public static func zipAction(for items: [FileItem]) -> ActionDef {
+        ActionDef(id: "zip", title: "ZIP para Windows", symbol: "archivebox", operation: .cleanZip(name: zipName(items)))
     }
 
     static func zipName(_ items: [FileItem]) -> String {

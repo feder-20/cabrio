@@ -246,11 +246,6 @@
 "… y %d más" = "… and %d more";
 "Esta copia de Cabrio no incluye la Acción rápida." = "This copy of Cabrio does not include the Quick Action.";
 "Menú del Finder" = "Finder menu";
-"Acción rápida del Finder" = "Finder Quick Action";
-"Clic derecho en archivos o carpetas → Acciones rápidas → Cabrio." = "Right-click files or folders → Quick Actions → Cabrio.";
-"Instalar" = "Install";
-"Quitar acción" = "Remove";
-"Si no aparece, actívala en Ajustes del Sistema → Teclado → Atajos de teclado → Servicios → Archivos y carpetas." = "If it does not appear, turn it on in System Settings → Keyboard → Keyboard Shortcuts → Services → Files and Folders.";
 
 "Esa carpeta es demasiado amplia o pertenece al sistema. Elige una carpeta concreta, como Descargas o Escritorio." = "That folder is too broad or belongs to the system. Choose a specific folder, such as Downloads or Desktop.";
 "Pendiente de confirmar: no actuará sola hasta que la apruebes." = "Pending confirmation: it will not act on its own until you approve it.";
@@ -314,3 +309,13 @@
 "Siempre que arrastro archivos" = "Whenever I drag files";
 "Nunca (solo el ícono)" = "Never (icon only)";
 "Al arrastrar archivos aparece junto al ícono una bandeja con las acciones: suelta sobre una y se hace." = "When you drag files, a tray of actions appears next to the icon: drop on one and it runs.";
+
+"Clic derecho en un archivo → Acciones rápidas → …" = "Right-click a file → Quick Actions → …";
+"Instalar todas" = "Install all";
+"Quitar todas" = "Remove all";
+"Si no aparecen, actívalas en Ajustes del Sistema → Teclado → Atajos de teclado → Servicios → Archivos y carpetas (según tu versión de macOS, también en Privacidad y seguridad → Extensiones → Finder). macOS las agrupa en el submenú Acciones rápidas." = "If they do not appear, turn them on in System Settings → Keyboard → Keyboard Shortcuts → Services → Files and Folders (depending on your macOS version, also in Privacy & Security → Extensions → Finder). macOS groups them in the Quick Actions submenu.";
+"Comprimir con Cabrio funciona con PDF, imágenes o videos (de un solo tipo a la vez). Elige otra acción abajo." = "Compress with Cabrio works with PDFs, images or videos (one type at a time). Choose another action below.";
+"Proteger con Cabrio funciona solo con PDF. Elige otra acción abajo." = "Protect with Cabrio only works with PDFs. Choose another action below.";
+"Hacer buscable con Cabrio funciona solo con PDF. Elige otra acción abajo." = "Make Searchable with Cabrio only works with PDFs. Choose another action below.";
+"Convertir a PDF con Cabrio funciona solo con imágenes. Elige otra acción abajo." = "Convert to PDF with Cabrio only works with images. Choose another action below.";
+"No se pudo preparar el ZIP con lo seleccionado." = "Could not prepare the ZIP with the selection.";

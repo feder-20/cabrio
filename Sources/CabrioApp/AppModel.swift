@@ -66,7 +66,17 @@ final class AppModel: ObservableObject {
         items = urls.map { detector.item(for: $0) }
         pending = nil
         state = .idle
-        if let actionID, let action = actions.first(where: { $0.id == actionID }) { choose(action) }
+        if let actionID {
+            let zip = ActionCatalog.zipAction(for: items)
+            if let action = actions.first(where: { $0.id == actionID }) ?? (actionID == zip.id ? zip : nil) { choose(action) }
+        }
+    }
+
+    /// Entrada desde una Acción rápida del Finder cuya acción no aplica a lo seleccionado: se cargan los archivos y se explica.
+    func load(urls: [URL], message: String) {
+        guard !isRunning else { return }
+        perform(urls: urls, actionID: nil)
+        state = .failed(message)
     }
 
     func clear() {

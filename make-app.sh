@@ -26,9 +26,10 @@ cp Resources/Brand/cabrio-simbolo-negro-transparente-512.png "$APP/Contents/Reso
 
 for lang in Resources/*.lproj; do [ -d "$lang" ] && cp -R "$lang" "$APP/Contents/Resources/"; done
 
-# Acción rápida del Finder («Cabrio» en el clic derecho). Se regenera desde la plantilla si falta.
-if [ ! -d QuickAction/Cabrio.workflow ]; then echo "Falta QuickAction/Cabrio.workflow (python3 QuickAction/make-workflow.py <plantilla.wflow>)"; exit 1; fi
-cp -R QuickAction/Cabrio.workflow "$APP/Contents/Resources/"
+# Acciones rápidas del Finder (la genérica «Cabrio» y una por acción, en es/ y en/). Se regeneran con QuickAction/make-workflow.py.
+if [ ! -d QuickAction/Workflows/es ] || [ ! -d QuickAction/Workflows/en ]; then echo "Faltan las Acciones rápidas (python3 QuickAction/make-workflow.py)"; exit 1; fi
+mkdir -p "$APP/Contents/Resources/QuickActions"
+cp -R QuickAction/Workflows/es QuickAction/Workflows/en "$APP/Contents/Resources/QuickActions/"
 
 cat > "$APP/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>

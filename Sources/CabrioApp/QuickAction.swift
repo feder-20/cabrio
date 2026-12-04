@@ -1,36 +1,30 @@
 import AppKit
 import CabrioDomain
+import CabrioApplication
 
-/// «Cabrio» en el menú de Acciones rápidas del Finder (clic derecho → Acciones rápidas → Cabrio).
-/// Es un flujo de Automator que abre la selección en Cabrio; se instala en ~/Library/Services.
+/// Acciones rápidas de Cabrio en el menú del Finder (clic derecho → Acciones rápidas → …).
+/// Son flujos de Automator que se instalan en ~/Library/Services; ver QuickAction/make-workflow.py.
 enum QuickAction {
-    static var installedURL: URL {
-        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Services/Cabrio.workflow", isDirectory: true)
+    static var specs: [QuickActionSpec] { QuickActionManifest.all }
+
+    static var spanish: Bool { Bundle.main.preferredLocalizations.first == "es" }
+
+    static var installer: QuickActionInstaller {
+        QuickActionInstaller(
+            servicesDirectory: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Services", isDirectory: true),
+            bundleDirectory: Bundle.main.resourceURL?.appendingPathComponent("QuickActions", isDirectory: true),
+            spanish: spanish, refresh: refreshServices)
     }
 
-    static var isInstalled: Bool { FileManager.default.fileExists(atPath: installedURL.path) }
-    static var bundledURL: URL? { Bundle.main.url(forResource: "Cabrio", withExtension: "workflow") }
-
-    /// Devuelve un mensaje de error en español (clave de localización) o nil si todo salió bien.
-    static func install() -> String? {
-        guard let src = bundledURL else { return tr("Esta copia de Cabrio no incluye la Acción rápida.") }
-        let fm = FileManager.default
-        do {
-            try fm.createDirectory(at: installedURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-            if fm.fileExists(atPath: installedURL.path) { try fm.removeItem(at: installedURL) }
-            try fm.copyItem(at: src, to: installedURL)
-            refreshServices()
-            return nil
-        } catch { return error.localizedDescription }
+    /// Petición que deja el flujo antes de abrir Cabrio.
+    static var requestURL: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
+        return base.appendingPathComponent("Cabrio/\(QuickActionRequest.fileName)")
     }
 
-    static func remove() -> String? {
-        do { try FileManager.default.removeItem(at: installedURL); refreshServices(); return nil }
-        catch { return error.localizedDescription }
-    }
-
-    /// Pide al sistema que relea los Servicios para que la acción aparezca sin cerrar sesión.
-    private static func refreshServices() {
+    /// Pide al sistema que relea los Servicios para que las acciones aparezcan sin cerrar sesión.
+    @Sendable static func refreshServices() {
         let pbs = Process()
         pbs.executableURL = URL(fileURLWithPath: "/System/Library/CoreServices/pbs")
         pbs.arguments = ["-update"]

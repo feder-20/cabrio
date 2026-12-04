@@ -11,7 +11,7 @@ public func tr(_ key: String, _ args: CVarArg...) -> String {
     return args.isEmpty ? format : String(format: format, arguments: args)
 }
 
-public enum FileKind: String, Sendable, Codable {
+public enum FileKind: String, Sendable, Codable, CaseIterable {
     case pdf, image, video, audio, officeDocument, archive, folder, other
 }
 

@@ -1,0 +1,10 @@
+{
+  "actions": [
+    {"id": "open",     "es": "Cabrio",                      "en": "Cabrio",                      "types": ["public.item"]},
+    {"id": "compress", "es": "Comprimir con Cabrio",        "en": "Compress with Cabrio",        "types": ["com.adobe.pdf", "public.image", "public.movie"]},
+    {"id": "protect",  "es": "Proteger con Cabrio",         "en": "Protect with Cabrio",         "types": ["com.adobe.pdf"]},
+    {"id": "ocr",      "es": "Hacer buscable con Cabrio",   "en": "Make Searchable with Cabrio", "types": ["com.adobe.pdf"]},
+    {"id": "topdf",    "es": "Convertir a PDF con Cabrio",  "en": "Convert to PDF with Cabrio",  "types": ["public.image"]},
+    {"id": "zip",      "es": "ZIP para Windows con Cabrio", "en": "ZIP for Windows with Cabrio", "types": ["public.item"]}
+  ]
+}
