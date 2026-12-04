@@ -1,6 +1,7 @@
 import SwiftUI
 import ServiceManagement
 import CabrioDomain
+import CabrioApplication
 
 /// Abrir al iniciar sesión (macOS 13+). Falla sin avisar si la app no está en una carpeta estable.
 @MainActor
@@ -32,6 +33,7 @@ struct GeneralSettings: View {
     @State private var launchAtLogin = LoginItem.isEnabled
     @State private var loginError: String?
     @AppStorage(Prefs.suffixKey) private var suffix = Prefs.defaultSuffix
+    @AppStorage(Prefs.trayModeKey) private var trayMode = TrayMode.default.rawValue
     var onShowWelcome: () -> Void = { WindowPresenter.shared.showWelcome() }
 
     var body: some View {
@@ -53,6 +55,16 @@ struct GeneralSettings: View {
                 Text(L("Ejemplo: informe%@.pdf", OutputNaming.sanitizeSuffix(suffix)))
                     .font(.caption).foregroundStyle(.secondary)
                 Text(L("Los originales nunca se reemplazan: el resultado se guarda al lado, con este sufijo."))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section(L("Bandeja al arrastrar")) {
+                Picker(L("Bandeja al arrastrar"), selection: $trayMode) {
+                    Text(L("Al acercar al ícono")).tag(TrayMode.near.rawValue)
+                    Text(L("Siempre que arrastro archivos")).tag(TrayMode.always.rawValue)
+                    Text(L("Nunca (solo el ícono)")).tag(TrayMode.never.rawValue)
+                }
+                .pickerStyle(.radioGroup).labelsHidden()
+                Text(L("Al arrastrar archivos aparece junto al ícono una bandeja con las acciones: suelta sobre una y se hace."))
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section(L("Menú del Finder")) {

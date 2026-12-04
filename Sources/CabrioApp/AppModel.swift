@@ -59,6 +59,16 @@ final class AppModel: ObservableObject {
         state = .idle
     }
 
+    /// Entrada desde la bandeja: sustituye lo cargado por estos archivos y, si se pide, elige la acción
+    /// (las que piden opciones dejan el panel posicionado en ellas; las inmediatas se ejecutan).
+    func perform(urls: [URL], actionID: String?) {
+        guard !isRunning else { return }
+        items = urls.map { detector.item(for: $0) }
+        pending = nil
+        state = .idle
+        if let actionID, let action = actions.first(where: { $0.id == actionID }) { choose(action) }
+    }
+
     func clear() {
         guard !isRunning else { return }
         items = []

@@ -1,6 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 import CabrioDomain
+import CabrioApplication
 
 /// Preferencias de Cabrio (UserDefaults). Las pantallas usan las mismas claves con @AppStorage.
 enum Prefs {
@@ -10,6 +11,7 @@ enum Prefs {
     static let hotKeyModsKey = "hotKeyMods"
     static let onboardingKey = "onboardingDone"
     static let rulesEnabledKey = "rulesEnabled"
+    static let trayModeKey = "trayMode"
     static let changed = Notification.Name("CabrioPrefsChanged")
 
     static let defaultSuffix = "_cabrio"
@@ -47,6 +49,12 @@ enum Prefs {
     static var rulesEnabled: Bool {
         get { UserDefaults.standard.object(forKey: rulesEnabledKey) as? Bool ?? true }
         set { UserDefaults.standard.set(newValue, forKey: rulesEnabledKey) }
+    }
+
+    /// «Bandeja al arrastrar»: al acercar al ícono (por defecto), siempre que se arrastran archivos, o nunca.
+    static var trayMode: TrayMode {
+        get { UserDefaults.standard.string(forKey: trayModeKey).flatMap(TrayMode.init(rawValue:)) ?? .default }
+        set { UserDefaults.standard.set(newValue.rawValue, forKey: trayModeKey) }
     }
 
     static var onboardingDone: Bool {

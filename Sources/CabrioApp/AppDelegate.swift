@@ -1,11 +1,14 @@
 import AppKit
 import SwiftUI
+import CabrioDomain
 
 /// Vista transparente sobre el ícono de la barra de menú: recibe archivos arrastrados y el clic.
 final class StatusDropView: NSView {
     var onDrop: ([URL]) -> Void = { _ in }
     var onClick: () -> Void = {}
     var onRightClick: () -> Void = {}
+    /// Un arrastre de archivos entra (true) o sale/termina (false) de la zona de soltado.
+    var onTargetChanged: (Bool) -> Void = { _ in }
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -18,11 +21,17 @@ final class StatusDropView: NSView {
     }
     override func rightMouseDown(with event: NSEvent) { onRightClick() }
 
-    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { .copy }
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        onTargetChanged(true)
+        return .copy
+    }
+    override func draggingExited(_ sender: NSDraggingInfo?) { onTargetChanged(false) }
+    override func draggingEnded(_ sender: NSDraggingInfo) { onTargetChanged(false) }
 
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
         let urls = sender.draggingPasteboard.readObjects(
             forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+        onTargetChanged(false)
         guard !urls.isEmpty else { return false }
         onDrop(urls)
         return true
@@ -35,6 +44,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private let popover = NSPopover()
     private let license = LicenseController.shared
+    private let tray = TrayController()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -45,13 +55,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             drop.autoresizingMask = [.width, .height]
             drop.onClick = { [weak self] in self?.toggle() }
             drop.onRightClick = { [weak self] in self?.showMenu() }
-            drop.onDrop = { [weak self] urls in
-                guard let self, !self.license.isExpired else { WindowPresenter.shared.showExpired(); return }
-                self.model.add(urls)
-                self.show()
-            }
+            drop.onDrop = { [weak self] urls in self?.dropOnIcon(urls) }
+            drop.onTargetChanged = { [weak self] on in self?.tray.setTargeted(on) }
             button.addSubview(drop)
         }
+        setUpTray()
         popover.behavior = .transient
         model.onOpenSettings = { [weak self] in
             self?.popover.performClose(nil)
@@ -70,6 +78,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         license.onStateChange = { state in if state == .expired { WindowPresenter.shared.showExpired() } }
         license.startRefreshing()
         if !Prefs.onboardingDone { WindowPresenter.shared.showWelcome() } else { presentLicenseNotices() }
+    }
+
+    /// Soltar directamente sobre el ícono: abre el panel con los archivos (o la activación si la prueba terminó).
+    private func dropOnIcon(_ urls: [URL]) {
+        license.refresh()
+        guard !license.isExpired else { WindowPresenter.shared.showExpired(); return }
+        model.add(urls)
+        show()
+    }
+
+    /// Bandeja de acciones al arrastrar archivos hacia el ícono, y retroalimentación visual del ícono.
+    private func setUpTray() {
+        tray.iconFrame = { [weak self] in self?.statusItem.button?.window?.frame }
+        tray.trial = { [weak self] in self?.license.state ?? .licensed }
+        tray.onIconState = { [weak self] state in
+            guard let button = self?.statusItem.button else { return }
+            button.isHighlighted = state == .targeted
+            button.contentTintColor = state == .idle ? nil : .controlAccentColor
+        }
+        tray.onIconDrop = { [weak self] urls in self?.dropOnIcon(urls) }
+        tray.onTileDrop = { [weak self] tile, urls in
+            guard let self else { return }
+            self.license.refresh()
+            guard !self.license.isExpired else { WindowPresenter.shared.showExpired(); return }
+            self.model.perform(urls: urls, actionID: tile.isMore ? nil : tile.id)
+            self.show()
+        }
+        tray.start()
     }
 
     /// Periodo terminado, aviso de primer arranque (una vez) o recordatorio diario de los últimos días.

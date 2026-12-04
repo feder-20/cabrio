@@ -24,7 +24,7 @@ final class LocalizationTests: XCTestCase {
         let files = FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil)!.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
         XCTAssertGreaterThan(files.count, 20)
         let call = try NSRegularExpression(pattern: #"\b(?:L|tr)\("((?:[^"\\]|\\.)*)""#)
-        let title = try NSRegularExpression(pattern: #"title: (?:many \? )?"((?:[^"\\]|\\.)*)"(?: : "((?:[^"\\]|\\.)*)")?"#)
+        let title = try NSRegularExpression(pattern: #"(?:title|trayLabel|trayHelp): (?:many \? )?"((?:[^"\\]|\\.)*)"(?: : "((?:[^"\\]|\\.)*)")?"#)
         for f in files {
             let s = try String(contentsOf: f, encoding: .utf8)
             let range = NSRange(s.startIndex..., in: s)

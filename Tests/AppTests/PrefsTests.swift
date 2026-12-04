@@ -116,3 +116,20 @@ final class LicenseControllerTests: XCTestCase {
         XCTAssertNil(file.string(forKey: "trial.firstLaunch"))
     }
 }
+
+final class TrayPrefsTests: XCTestCase {
+    func testTrayModePersistsAndDefaultsToNear() {
+        let d = UserDefaults.standard
+        let saved = d.object(forKey: Prefs.trayModeKey)
+        defer { d.set(saved, forKey: Prefs.trayModeKey) }
+        d.removeObject(forKey: Prefs.trayModeKey)
+        XCTAssertEqual(Prefs.trayMode, .near)
+        Prefs.trayMode = .always
+        XCTAssertEqual(d.string(forKey: "trayMode"), "always")
+        XCTAssertEqual(Prefs.trayMode, .always)
+        Prefs.trayMode = .never
+        XCTAssertEqual(Prefs.trayMode, .never)
+        d.set("basura", forKey: Prefs.trayModeKey)
+        XCTAssertEqual(Prefs.trayMode, .near)
+    }
+}

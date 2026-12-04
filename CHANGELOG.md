@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.11.0 — Bandeja de acciones al arrastrar
+- **Arrastra archivos hacia el ícono y elige la acción sin abrir nada.** Al acercar archivos (a unos 120 pt) aparece junto al ícono una bandeja pequeña, que no roba el foco, con una baldosa por acción: ícono grande, una o dos palabras y un color por familia (tamaño/formato azul, texto/fondo/audio verde, cortar ámbar, seguridad rojo; nunca solo color, y con etiquetas para VoiceOver). Suelta sobre una baldosa y se hace, en un solo gesto. La primera acción del tipo (normalmente «Comprimir») va destacada.
+- **Vista previa del resultado:** al pasar el archivo sobre una baldosa se lee debajo, por ejemplo `→ Contrato_cabrio.pdf` (o `→ 3 archivos`), con el sufijo que tengas en Ajustes.
+- Las acciones que piden opciones (comprimir, dividir, buscable, proteger, quitar contraseña, formato, video) abren el panel ya en esa acción; las inmediatas se ejecutan y muestran el resultado con «Deshacer». La baldosa «Más» abre el panel completo con los archivos cargados (renombrar y demás opciones). Con tipos mezclados: «ZIP» y «Más».
+- **Ícono vivo y blanco más grande:** el ícono se resalta cuando te acercas con archivos y al soltar sobre él, y la zona sensible crece a unos 44×28 pt mientras arrastras. Soltar directamente sobre el ícono sigue abriendo el panel.
+- **Ajustes > General > «Bandeja al arrastrar»:** al acercar al ícono (por defecto), siempre que arrastro archivos, o nunca (solo el ícono).
+- No aparece con arrastres de texto, enlaces web ni archivos que Cabrio no trata, ni con la prueba terminada (soltar sobre el ícono abre la ventana de activación como antes). Respeta «Reducir movimiento». No pide permisos nuevos ni envía nada fuera de tu Mac.
+
 ## 0.10.1 — Prueba de 90 días por persona
 - **La prueba ahora dura 90 días para cada persona, contados desde la primera vez que abre Cabrio** (ya no hay una fecha límite para todos). El aviso de bienvenida, la línea del panel («Versión de prueba · quedan N días de 90 · Premium: 10 USD»), los recordatorios, Ajustes > Licencia y la ventana de «periodo terminado» muestran la fecha de fin calculada para ti.
 - **Si ya usabas la 0.10.0**, recibes 90 días completos desde el momento en que actualizas; no se repite la bienvenida.
