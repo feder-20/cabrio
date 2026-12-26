@@ -70,7 +70,7 @@ final class LicenseControllerTests: XCTestCase {
     }
 
     func testFooterTexts() {
-        XCTAssertEqual(TrialText.footer(.trial(daysLeft: 30)), "Versión de prueba · quedan 30 días de 90 · Premium: 10 USD")
+        XCTAssertEqual(TrialText.footer(.trial(daysLeft: 30)), "Versión de prueba · quedan 30 días de 30 · Premium: 10 USD")
         XCTAssertEqual(TrialText.footer(.lastDays(daysLeft: 1)), "Versión de prueba · último día · Premium: 10 USD")
         XCTAssertNil(TrialText.footer(.licensed))
     }
@@ -79,11 +79,11 @@ final class LicenseControllerTests: XCTestCase {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         Localization.bundle = try XCTUnwrap(Bundle(path: root.appendingPathComponent("Resources/en.lproj").path))
         defer { Localization.bundle = .main }
-        XCTAssertEqual(TrialText.footer(.trial(daysLeft: 30)), "Trial version · 30 of 90 days left · Premium: 10 USD")
+        XCTAssertEqual(TrialText.footer(.trial(daysLeft: 30)), "Trial version · 30 of 30 days left · Premium: 10 USD")
         XCTAssertEqual(LicenseError.wrongApp.localizedDescription, "That key is for a different app. You need a Cabrio key.")
         XCTAssertTrue(CabrioError.trialExpired.localizedDescription.hasPrefix("The trial period has ended."))
-        let notice = L("Cabrio está en periodo de prueba: úsala gratis durante %d días (hasta el %@) y ayúdanos a mejorarla. Después, cada app costará %@ (pago único). Tus archivos nunca se tocan ni se pierden.", 90, "February 8, 2027", "10 USD")
-        XCTAssertTrue(notice.hasPrefix("Cabrio is in its trial period: use it free for 90 days (until February 8, 2027)"), notice)
+        let notice = L("Cabrio está en periodo de prueba: úsala gratis durante %d días (hasta el %@) y ayúdanos a mejorarla. Después, cada app costará %@ (pago único). Tus archivos nunca se tocan ni se pierden.", 30, "February 8, 2027", "10 USD")
+        XCTAssertTrue(notice.hasPrefix("Cabrio is in its trial period: use it free for 30 days (until February 8, 2027)"), notice)
         let suite = UserDefaults(suiteName: "cabrio.tests.\(UUID().uuidString)")!
         let store = UserDefaultsPreferenceStore(defaults: suite)
         store.set("x", forKey: "k"); XCTAssertEqual(store.string(forKey: "k"), "x")

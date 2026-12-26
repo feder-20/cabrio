@@ -5,7 +5,7 @@ import CryptoKit
 public enum LicenseConfig {
     public static let appID = "cabrio"
     /// Duración de la prueba por persona, contada desde la primera vez que abre la app (`firstLaunch`).
-    public static let trialDays = 90
+    public static let trialDays = 30
     public static let priceText = "10 USD"
     public static let purchaseURL = URL(string: "https://chocolitossoft.com/premium")!
     public static let publicKeySPKIBase64 =
@@ -27,7 +27,7 @@ public enum TrialState: Equatable, Sendable {
 }
 
 /// Único punto de verdad del estado de la prueba. Sin UI ni reloj propio: todo entra por parámetro.
-/// D0 = día local de `firstLaunch`; la prueba cubre D0…D0+89 y D0+90 (00:00) ya está vencida.
+/// D0 = día local de `firstLaunch`; la prueba cubre D0…D0+29 y D0+30 (00:00) ya está vencida.
 public enum TrialPolicy {
     /// - Parameters:
     ///   - firstLaunch: primera vez que la persona abrió la app (si está en el futuro respecto al reloj efectivo, se usa este).
@@ -42,12 +42,12 @@ public enum TrialPolicy {
         return daysLeft <= LicenseConfig.lastDaysThreshold ? .lastDays(daysLeft: daysLeft) : .trial(daysLeft: daysLeft)
     }
 
-    /// Primer día ya vencido (D0+90, 00:00 locales).
+    /// Primer día ya vencido (D0+30, 00:00 locales).
     public static func trialEndDay(firstLaunch: Date, calendar: Calendar = .current) -> Date? {
         calendar.date(byAdding: .day, value: LicenseConfig.trialDays, to: calendar.startOfDay(for: firstLaunch))
     }
 
-    /// Último día de uso de la prueba (D0+89, inicio del día) para mostrar «hasta el <fecha>».
+    /// Último día de uso de la prueba (D0+29, inicio del día) para mostrar «hasta el <fecha>».
     public static func endDate(firstLaunch: Date, calendar: Calendar = .current) -> Date? {
         trialEndDay(firstLaunch: firstLaunch, calendar: calendar).flatMap { calendar.date(byAdding: .day, value: -1, to: $0) }
     }

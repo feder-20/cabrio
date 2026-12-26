@@ -17,7 +17,7 @@ final class LicenseTests: XCTestCase {
         c.timeZone = TimeZone(identifier: tz)!
         return c.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min, second: s))!
     }
-    /// Primer arranque de referencia: 11 de noviembre de 2026 (D0). Último día de uso: 8 de febrero de 2027 (D0+89).
+    /// Primer arranque de referencia: 11 de noviembre de 2026 (D0). Último día de uso: 8 de febrero de 2027 (D0+29).
     var first: Date { date(2026, 11, 11, 15) }
     func state(_ now: Date, first f: Date? = nil, lastSeen: Date? = nil, licensed: Bool = false, calendar: Calendar? = nil) -> TrialState {
         TrialPolicy.state(now: now, firstLaunch: f ?? first, lastSeen: lastSeen, licensed: licensed, calendar: calendar ?? cal)
@@ -43,37 +43,37 @@ final class LicenseTests: XCTestCase {
     // MARK: TrialPolicy
 
     func testStatesAndBoundaries() {
-        XCTAssertEqual(state(date(2026, 11, 11, 15)), .trial(daysLeft: 90), "día 1")
-        XCTAssertEqual(state(date(2026, 11, 11, 0, 0, 0)), .trial(daysLeft: 90))
-        XCTAssertEqual(state(date(2027, 1, 25)), .trial(daysLeft: 15))
-        XCTAssertEqual(state(date(2027, 1, 26, 0, 0, 0)), .lastDays(daysLeft: 14))
-        XCTAssertEqual(state(date(2027, 2, 7)), .lastDays(daysLeft: 2))
-        XCTAssertEqual(state(date(2027, 2, 8, 0, 0, 0)), .lastDays(daysLeft: 1), "día 90 = último día")
-        XCTAssertEqual(state(date(2027, 2, 8, 23, 59, 59)), .lastDays(daysLeft: 1))
-        XCTAssertEqual(state(date(2027, 2, 9, 0, 0, 0)), .expired, "día 91")
+        XCTAssertEqual(state(date(2026, 11, 11, 15)), .trial(daysLeft: 30), "día 1")
+        XCTAssertEqual(state(date(2026, 11, 11, 0, 0, 0)), .trial(daysLeft: 30))
+        XCTAssertEqual(state(date(2026, 11, 26)), .trial(daysLeft: 15))
+        XCTAssertEqual(state(date(2026, 11, 27, 0, 0, 0)), .lastDays(daysLeft: 14))
+        XCTAssertEqual(state(date(2026, 12, 9)), .lastDays(daysLeft: 2))
+        XCTAssertEqual(state(date(2026, 12, 10, 0, 0, 0)), .lastDays(daysLeft: 1), "día 30 = último día")
+        XCTAssertEqual(state(date(2026, 12, 10, 23, 59, 59)), .lastDays(daysLeft: 1))
+        XCTAssertEqual(state(date(2026, 12, 11, 0, 0, 0)), .expired, "día 31")
         XCTAssertEqual(state(date(2028, 1, 1)), .expired)
     }
 
     func testMidnightBoundary() {
-        XCTAssertEqual(state(date(2027, 1, 25, 23, 59, 59)), .trial(daysLeft: 15))
-        XCTAssertEqual(state(date(2027, 1, 26, 0, 0, 1)), .lastDays(daysLeft: 14))
+        XCTAssertEqual(state(date(2026, 11, 26, 23, 59, 59)), .trial(daysLeft: 15))
+        XCTAssertEqual(state(date(2026, 11, 27, 0, 0, 1)), .lastDays(daysLeft: 14))
     }
 
     func testEndDateIsLastDayOfUse() {
-        XCTAssertEqual(TrialPolicy.endDate(firstLaunch: first, calendar: cal), date(2027, 2, 8, 0, 0, 0))
-        XCTAssertEqual(TrialPolicy.trialEndDay(firstLaunch: first, calendar: cal), date(2027, 2, 9, 0, 0, 0))
-        XCTAssertEqual(LicenseConfig.trialDays, 90)
+        XCTAssertEqual(TrialPolicy.endDate(firstLaunch: first, calendar: cal), date(2026, 12, 10, 0, 0, 0))
+        XCTAssertEqual(TrialPolicy.trialEndDay(firstLaunch: first, calendar: cal), date(2026, 12, 11, 0, 0, 0))
+        XCTAssertEqual(LicenseConfig.trialDays, 30)
     }
 
     func testClockGoingBackDoesNotReviveTrial() {
         XCTAssertEqual(state(date(2026, 11, 12), lastSeen: date(2027, 3, 1)), .expired)
-        XCTAssertEqual(state(date(2027, 2, 1), lastSeen: date(2027, 2, 6)), .lastDays(daysLeft: 3))
+        XCTAssertEqual(state(date(2026, 12, 1), lastSeen: date(2026, 12, 8)), .lastDays(daysLeft: 3))
     }
 
     func testFirstLaunchInTheFutureIsClamped() {
-        // Guardado «dentro de un año» (manipulado): no da más de 90 días ni rompe el estado.
-        XCTAssertEqual(state(date(2026, 12, 1), first: date(2027, 12, 1)), .trial(daysLeft: 90))
-        XCTAssertEqual(state(date(2027, 3, 1), first: date(2030, 1, 1), lastSeen: date(2027, 3, 1)), .trial(daysLeft: 90))
+        // Guardado «dentro de un año» (manipulado): no da más de 30 días ni rompe el estado.
+        XCTAssertEqual(state(date(2026, 12, 1), first: date(2027, 12, 1)), .trial(daysLeft: 30))
+        XCTAssertEqual(state(date(2027, 3, 1), first: date(2030, 1, 1), lastSeen: date(2027, 3, 1)), .trial(daysLeft: 30))
     }
 
     func testLicensedBeatsExpired() {
@@ -85,18 +85,18 @@ final class LicenseTests: XCTestCase {
         for tz in ["America/New_York", "Europe/Madrid", "Asia/Tokyo", "Pacific/Auckland", "America/Bogota"] {
             var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: tz)!
             let f = date(2026, 11, 11, 15, tz: tz)
-            XCTAssertEqual(state(date(2027, 2, 8, 23, 59, 59, tz: tz), first: f, calendar: c), .lastDays(daysLeft: 1), tz)
-            XCTAssertEqual(state(date(2027, 2, 9, 0, 0, 0, tz: tz), first: f, calendar: c), .expired, tz)
-            XCTAssertEqual(state(date(2027, 1, 26, 0, 0, 0, tz: tz), first: f, calendar: c), .lastDays(daysLeft: 14), tz)
-            XCTAssertEqual(state(date(2027, 1, 25, 23, 0, 0, tz: tz), first: f, calendar: c), .trial(daysLeft: 15), tz)
-            // Pruebas que cruzan el cambio de horario (marzo y octubre/noviembre): siguen siendo 90 días de calendario.
-            let g = date(2026, 3, 1, 23, 30, tz: tz)
-            XCTAssertEqual(state(g, first: g, calendar: c), .trial(daysLeft: 90), tz)
-            XCTAssertEqual(state(date(2026, 5, 29, 23, 59, 59, tz: tz), first: g, calendar: c), .lastDays(daysLeft: 1), tz)
-            XCTAssertEqual(state(date(2026, 5, 30, 0, 0, 0, tz: tz), first: g, calendar: c), .expired, tz)
-            let h = date(2026, 10, 1, 1, 0, tz: tz)
-            XCTAssertEqual(state(date(2026, 12, 29, 23, 59, tz: tz), first: h, calendar: c), .lastDays(daysLeft: 1), tz)
-            XCTAssertEqual(state(date(2026, 12, 30, 0, 0, tz: tz), first: h, calendar: c), .expired, tz)
+            XCTAssertEqual(state(date(2026, 12, 10, 23, 59, 59, tz: tz), first: f, calendar: c), .lastDays(daysLeft: 1), tz)
+            XCTAssertEqual(state(date(2026, 12, 11, 0, 0, 0, tz: tz), first: f, calendar: c), .expired, tz)
+            XCTAssertEqual(state(date(2026, 11, 27, 0, 0, 0, tz: tz), first: f, calendar: c), .lastDays(daysLeft: 14), tz)
+            XCTAssertEqual(state(date(2026, 11, 26, 23, 0, 0, tz: tz), first: f, calendar: c), .trial(daysLeft: 15), tz)
+            // Pruebas que cruzan el cambio de horario (marzo y octubre/noviembre): siguen siendo 30 días de calendario.
+            let g = date(2026, 3, 7, 23, 30, tz: tz)
+            XCTAssertEqual(state(g, first: g, calendar: c), .trial(daysLeft: 30), tz)
+            XCTAssertEqual(state(date(2026, 4, 5, 23, 59, 59, tz: tz), first: g, calendar: c), .lastDays(daysLeft: 1), tz)
+            XCTAssertEqual(state(date(2026, 4, 6, 0, 0, 0, tz: tz), first: g, calendar: c), .expired, tz)
+            let h = date(2026, 10, 10, 1, 0, tz: tz)
+            XCTAssertEqual(state(date(2026, 11, 8, 23, 59, tz: tz), first: h, calendar: c), .lastDays(daysLeft: 1), tz)
+            XCTAssertEqual(state(date(2026, 11, 9, 0, 0, tz: tz), first: h, calendar: c), .expired, tz)
         }
     }
 
@@ -186,28 +186,28 @@ final class LicenseTests: XCTestCase {
     }
 
     func testManagerLastSeenBlocksClockRollback() {
-        let clock = Clock(date(2027, 2, 5)), store = seeded()
+        let clock = Clock(date(2026, 12, 7)), store = seeded()
         XCTAssertEqual(manager(clock, store: store).state(), .lastDays(daysLeft: 4))
-        clock.now = date(2027, 2, 12); XCTAssertEqual(manager(clock, store: store).state(), .expired)
+        clock.now = date(2026, 12, 14); XCTAssertEqual(manager(clock, store: store).state(), .expired)
         clock.now = date(2026, 11, 1); XCTAssertEqual(manager(clock, store: store).state(), .expired, "atrasar el reloj no revive la prueba")
     }
 
     func ts(_ s: PreferenceStore) -> Double? { s.string(forKey: "trial.firstLaunch").flatMap(Double.init) }
 
-    func testFirstRunStartsNinetyDaysAndWritesBothRecords() {
+    func testFirstRunStartsThirtyDaysAndWritesBothRecords() {
         let clock = Clock(date(2026, 11, 11, 15)), store = InMemoryPreferenceStore(), backup = InMemoryPreferenceStore()
         let m = manager(clock, store: store, backup: backup)
-        XCTAssertEqual(m.state(), .trial(daysLeft: 90))
+        XCTAssertEqual(m.state(), .trial(daysLeft: 30))
         XCTAssertEqual(ts(store), clock.now.timeIntervalSince1970)
         XCTAssertEqual(ts(backup), clock.now.timeIntervalSince1970)
-        XCTAssertEqual(m.trialEndDate(), date(2027, 2, 8, 0, 0, 0))
-        clock.now = date(2027, 2, 8, 22); XCTAssertEqual(m.state(), .lastDays(daysLeft: 1))
-        clock.now = date(2027, 2, 9, 0, 0, 1); XCTAssertEqual(m.state(), .expired)
+        XCTAssertEqual(m.trialEndDate(), date(2026, 12, 10, 0, 0, 0))
+        clock.now = date(2026, 12, 10, 22); XCTAssertEqual(m.state(), .lastDays(daysLeft: 1))
+        clock.now = date(2026, 12, 11, 0, 0, 1); XCTAssertEqual(m.state(), .expired)
         XCTAssertThrowsError(try m.check())
     }
 
     func testFirstLaunchRedundancyUsesOldestAndRecreatesMissing() {
-        let old = date(2026, 9, 1, 10), recent = date(2026, 11, 1, 10)
+        let old = date(2026, 10, 31, 10), recent = date(2026, 11, 15, 10)
         // Borran las preferencias: el archivo conserva la fecha y se recrea.
         let backup = seeded(old), clock = Clock(date(2026, 11, 20))
         let store = InMemoryPreferenceStore()
@@ -228,24 +228,24 @@ final class LicenseTests: XCTestCase {
         XCTAssertEqual(manager(Clock(date(2027, 3, 1)), store: InMemoryPreferenceStore(), backup: seeded(old)).state(), .expired)
     }
 
-    func testMigrationFromFixedDateVersionGivesFullNinetyDays() {
+    func testMigrationFromFixedDateVersionGivesFullThirtyDays() {
         // 0.10.0: sin firstLaunch pero con noticeSeen y lastSeen guardados. Al actualizar empieza una prueba completa.
         let store = InMemoryPreferenceStore()
         store.set("1", forKey: "trial.noticeSeen")
-        store.set(String(date(2027, 1, 20).timeIntervalSince1970), forKey: "trial.lastSeen")
-        let clock = Clock(date(2027, 1, 22, 9))
+        store.set(String(date(2027, 1, 28).timeIntervalSince1970), forKey: "trial.lastSeen")
+        let clock = Clock(date(2027, 1, 30, 9))
         let m = manager(clock, store: store)
-        XCTAssertEqual(m.state(), .trial(daysLeft: 90))
+        XCTAssertEqual(m.state(), .trial(daysLeft: 30))
         XCTAssertTrue(m.noticeSeen, "no se repite la bienvenida")
-        XCTAssertEqual(m.trialEndDate(), date(2027, 4, 21, 0, 0, 0))
+        XCTAssertEqual(m.trialEndDate(), date(2027, 2, 28, 0, 0, 0))
         // Incluso pasada la fecha fija antigua (9 feb 2027) sigue en prueba.
-        clock.now = date(2027, 3, 1); XCTAssertEqual(m.state(), .trial(daysLeft: 52))
+        clock.now = date(2027, 2, 10); XCTAssertEqual(m.state(), .trial(daysLeft: 19))
     }
 
     func testManagerFixesFutureFirstLaunchAndClockRollbackKeepsOldest() {
         let clock = Clock(date(2026, 12, 1)), store = seeded(date(2028, 1, 1)), backup = InMemoryPreferenceStore()
         let m = manager(clock, store: store, backup: backup)
-        XCTAssertEqual(m.state(), .trial(daysLeft: 90))
+        XCTAssertEqual(m.state(), .trial(daysLeft: 30))
         XCTAssertEqual(ts(store), clock.now.timeIntervalSince1970, "el valor futuro se corrige")
         // Reloj atrás tras haber vencido: sigue vencida y firstLaunch no se «reinicia».
         clock.now = date(2027, 6, 1); XCTAssertEqual(m.state(), .expired)
@@ -255,15 +255,15 @@ final class LicenseTests: XCTestCase {
 
     func testNoticeAndDailyReminder() {
         let clock = Clock(date(2026, 12, 1)), m: LicenseManager
-        m = manager(clock, store: InMemoryPreferenceStore())   // primer arranque: 1 dic 2026 → últimos días desde el 15 feb 2027
+        m = manager(clock, store: InMemoryPreferenceStore())   // primer arranque: 1 dic 2026 → últimos días desde el 17 dic 2026
         XCTAssertFalse(m.noticeSeen); m.markNoticeSeen(); XCTAssertTrue(m.noticeSeen)
         XCTAssertFalse(m.takeDailyReminder(), "fuera de los últimos días no hay recordatorio")
         _ = m.state()
-        clock.now = date(2027, 2, 20, 9)
+        clock.now = date(2026, 12, 20, 9)
         XCTAssertTrue(m.takeDailyReminder())
-        clock.now = date(2027, 2, 20, 20)
+        clock.now = date(2026, 12, 20, 20)
         XCTAssertFalse(m.takeDailyReminder(), "una vez por día")
-        clock.now = date(2027, 2, 21, 8)
+        clock.now = date(2026, 12, 21, 8)
         XCTAssertTrue(m.takeDailyReminder())
         clock.now = date(2027, 3, 1)
         XCTAssertFalse(m.takeDailyReminder(), "vencida: no es recordatorio")
@@ -301,7 +301,7 @@ final class LicenseTests: XCTestCase {
     }
 
     func testRunOperationAllowedDuringTrialAndLastDays() async throws {
-        for d in [date(2026, 11, 11), date(2027, 2, 8, 23, 59, 59)] {
+        for d in [date(2026, 11, 11), date(2026, 12, 10, 23, 59, 59)] {
             let m = manager(Clock(d))
             let fs = FakeFS(), e = FakeEngines(fs: fs), dir = URL(fileURLWithPath: "/tmp/x")
             let run = RunOperation(pdf: e, image: e, archive: e, media: e, ocr: e, fileSystem: fs, history: FakeHistory(), gate: m)
@@ -316,7 +316,7 @@ final class LicenseTests: XCTestCase {
                         actions: [.moveTo(folder: docs.appendingPathComponent("Capturas"), subfolder: .none)])
         let fs = FakeFS(), store = FakeRuleStore(), history = FakeHistory(), watcher = FakeWatcher()
         store.rules = [rule]
-        let clock = Clock(date(2027, 2, 8, 23, 59, 0))
+        let clock = Clock(date(2026, 12, 10, 23, 59, 0))
         let m = manager(clock)
         let runner = RuleRunner(store: store, fileSystem: fs, detector: FakeDetector(), image: FakeEngines(fs: fs), history: history,
                                 watcher: watcher, stability: .milliseconds(5), sweepInterval: .seconds(3600), gate: m)
@@ -328,7 +328,7 @@ final class LicenseTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(100))
         XCTAssertTrue(fs.files.contains(docs.appendingPathComponent("Capturas/Captura 1.png").path), "en prueba la regla actúa")
 
-        clock.now = date(2027, 2, 9, 0, 0, 1)   // vence
+        clock.now = date(2026, 12, 11, 0, 0, 1)   // vence
         fs.files.insert(two.path); watcher.send(two, in: downloads)
         try await Task.sleep(for: .milliseconds(100))
         XCTAssertTrue(fs.files.contains(two.path), "vencida: el archivo no se mueve")
@@ -365,8 +365,8 @@ final class LicenseTests: XCTestCase {
         XCTAssertEqual(LicenseVerifier.verify(ferry, forApp: "cabrio", publicKey: pub), .failure(.wrongApp))
         let clock = Clock(Date(timeIntervalSince1970: 1_800_000_000))
         let m = LicenseManager(publicKey: pub, store: InMemoryPreferenceStore(), backup: InMemoryPreferenceStore(), now: { clock.now })
-        XCTAssertEqual(m.state(), .trial(daysLeft: 90))
-        clock.now = clock.now.addingTimeInterval(91 * 86_400)
+        XCTAssertEqual(m.state(), .trial(daysLeft: 30))
+        clock.now = clock.now.addingTimeInterval(31 * 86_400)
         XCTAssertEqual(m.state(), .expired)
         XCTAssertThrowsError(try m.activate(ferry))
         XCTAssertEqual(m.state(), .expired)

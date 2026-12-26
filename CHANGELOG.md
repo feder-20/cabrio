@@ -1,5 +1,8 @@
 # Cambios
 
+## 0.13.0 — Prueba de 30 días
+- **La prueba pasa de 90 a 30 días por persona**, contados desde la primera vez que abres Cabrio. Si la abriste hace 30 días o más, al actualizar verás la prueba como terminada. El precio no cambia: 10 USD, pago único.
+
 ## 0.12.0 — Acciones rápidas del Finder, una por acción
 - **Clic derecho en un archivo → Acciones rápidas → «Comprimir con Cabrio»** (PDF, imágenes, video), **«Proteger con Cabrio»** (PDF), **«Hacer buscable con Cabrio»** (PDF), **«Convertir a PDF con Cabrio»** (imágenes) y **«ZIP para Windows con Cabrio»** (archivos y carpetas). La acción genérica «Cabrio» se mantiene. Los nombres siguen el idioma del sistema (español o inglés).
 - «Convertir a PDF» y «ZIP para Windows» se ejecutan de inmediato y muestran el resultado con «Deshacer». «Comprimir», «Proteger» y «Hacer buscable» abren el panel ya en esa acción para elegir opciones. Cada acción solo aparece con los tipos que admite; si aun así la selección no aplica (p. ej. PDF mezclados con imágenes), Cabrio lo explica con un mensaje breve y deja el panel abierto. Con la prueba terminada se abre la ventana de activación, como siempre.

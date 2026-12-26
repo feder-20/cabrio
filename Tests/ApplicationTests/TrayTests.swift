@@ -178,7 +178,7 @@ final class TrayTests: XCTestCase {
     func testModes() {
         XCTAssertEqual(TrayMode.default, .near)
         XCTAssertEqual(TrayMode.allCases.map(\.rawValue).sorted(), ["always", "near", "never"])
-        let ok = TrialState.trial(daysLeft: 40)
+        let ok = TrialState.trial(daysLeft: 20)
         XCTAssertTrue(TrayPolicy.shouldShow(mode: .near, trial: ok, nearIcon: true))
         XCTAssertFalse(TrayPolicy.shouldShow(mode: .near, trial: ok, nearIcon: false))
         XCTAssertTrue(TrayPolicy.shouldShow(mode: .always, trial: ok, nearIcon: false))
@@ -193,12 +193,12 @@ final class TrayTests: XCTestCase {
         let first = cal.date(from: DateComponents(year: 2026, month: 11, day: 11, hour: 15))!
         let store = InMemoryPreferenceStore()
         store.set(String(first.timeIntervalSince1970), forKey: "trial.firstLaunch")
-        let clock = Clock(cal.date(from: DateComponents(year: 2027, month: 1, day: 1, hour: 12))!)
+        let clock = Clock(cal.date(from: DateComponents(year: 2026, month: 11, day: 22, hour: 12))!)
         let manager = LicenseManager(publicKey: nil, store: store, backup: InMemoryPreferenceStore(), now: { clock.now }, calendar: cal)
         for mode in TrayMode.allCases {
             XCTAssertEqual(TrayPolicy.shouldShow(mode: mode, trial: manager.state(), nearIcon: true), mode != .never)
         }
-        clock.now = cal.date(from: DateComponents(year: 2027, month: 2, day: 9, hour: 0, minute: 0, second: 1))!
+        clock.now = cal.date(from: DateComponents(year: 2026, month: 12, day: 11, hour: 0, minute: 0, second: 1))!
         XCTAssertEqual(manager.state(), .expired)
         for mode in TrayMode.allCases {
             XCTAssertFalse(TrayPolicy.shouldShow(mode: mode, trial: manager.state(), nearIcon: true), "\(mode) con prueba vencida")

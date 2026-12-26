@@ -196,7 +196,7 @@ final class QuickActionRequestTests: XCTestCase {
         }
         _ = try write(req(.compress).encoded())
         XCTAssertEqual(route(), .perform(actionID: "compress"))
-        clock.now = t0.addingTimeInterval(91 * 86_400)
+        clock.now = t0.addingTimeInterval(31 * 86_400)
         _ = try write(req(.compress).encoded())
         XCTAssertEqual(route(), .locked)
         XCTAssertFalse(FileManager.default.fileExists(atPath: url.path), "con bloqueo también se consume la petición")
